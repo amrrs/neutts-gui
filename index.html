@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>NeuTTS Mini 1 · Local studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f3ee;
+      color: #1e2420;
+      font:
+        16px -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+    }
+    main {
+      max-width: 920px;
+      margin: 5vh auto;
+      padding: 0 24px;
+    }
+    header,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    h1 {
+      font-size: clamp(23px, 4vw, 38px);
+      letter-spacing: -1.5px;
+      margin: 0;
+    }
+    header {
+      margin-bottom: 24px;
+    }
+    small,
+    label,
+    footer {
+      font-size: 13px;
+      font-weight: 500;
+      color: #626962;
+    }
+    header small {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    header small:before {
+      content: "";
+      background: #298355;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    section {
+      padding: 26px;
+      border-radius: 22px;
+      background: white;
+      border: 1px solid #dedfd7;
+    }
+    label {
+      flex: 1;
+    }
+    select,
+    button,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+    select,
+    button,
+    a {
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 550;
+    }
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 7px;
+      border: 1px solid #dcdfd8;
+      padding: 10px;
+      background: white;
+      color: #1e2420;
+    }
+    textarea {
+      width: 100%;
+      resize: vertical;
+      border: 0;
+      padding: 8px 0;
+      font-size: clamp(21px, 3vw, 28px);
+      line-height: 1.35;
+      letter-spacing: -0.5px;
+      margin: 20px 0 10px;
+    }
+    button {
+      background: #c4fa77;
+      border: 0;
+      padding: 14px 23px;
+    }
+    button:hover {
+      filter: brightness(0.95);
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    article {
+      margin-top: 16px;
+      border-radius: 22px;
+      background: #19261f;
+      color: white;
+      padding: 25px;
+    }
+    article small {
+      color: #c4fa77;
+    }
+    #words {
+      margin: 18px 0;
+      font-size: 21px;
+      line-height: 1.5;
+      color: #dadfdd;
+    }
+    span.on {
+      color: #c4fa77;
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+    audio {
+      width: 100%;
+      height: 40px;
+    }
+    a {
+      color: white;
+      font-size: 14px;
+    }
+    footer {
+      margin: 16px 4px;
+    }
+    #error {
+      color: #a23626;
+    }
+    #error:empty {
+      display: none;
+    }
+    #stats {
+      font:
+        14px ui-monospace,
+        monospace;
+    }
+    #sample {
+      background: #f3f4ef;
+      font-size: 14px;
+      padding: 10px;
+    }
+    @media (max-width: 650px) {
+      .row,
+      header,
+      footer {
+        flex-wrap: wrap;
+      }
+      label {
+        min-width: 120px;
+      }
+      section,
+      article {
+        padding: 16px;
+      }
+      main {
+        padding: 0 12px;
+      }
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #tabs {
+      display: flex;
+      gap: 4px;
+      background: #f0f1eb;
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 18px;
+      width: fit-content;
+    }
+    #tabs button {
+      background: transparent;
+      font-size: 15px;
+      color: #546157;
+      padding: 9px 16px;
+    }
+    #tabs [aria-pressed="true"] {
+      background: #19261f;
+      color: white;
+    }
+    #panel {
+      background: #f4f6f1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    #panel .row {
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #panel button {
+      padding: 10px 14px;
+      font-size: 14px;
+      background: #fff;
+      border: 1px solid #d9ddd5;
+    }
+    #panel #record {
+      background: #19261f;
+      color: white;
+    }
+    #panel #record.live {
+      background: #aa3426;
+    }
+    #panel label {
+      min-width: 150px;
+    }
+    #panel select {
+      padding: 7px;
+      font-size: 15px;
+    }
+    #panel textarea {
+      border-radius: 8px;
+      margin: 6px 0 0;
+      padding: 10px;
+      font-size: 16px;
+      letter-spacing: 0;
+      border: 1px solid #d9ddd5;
+    }
+    #panel small {
+      display: block;
+      line-height: 1.45;
+      margin: 10px 0;
+    }
+    #panel audio {
+      margin-bottom: 8px;
+    }
+    #panel #clear {
+      padding: 5px;
+      border: 0;
+      background: none;
+      text-decoration: underline;
+    }
+    #scriptLabel {
+      display: block;
+      margin-top: 16px;
+    }
+    #scriptLabel + textarea {
+      margin-top: 2px;
+    }
+    #panel #restore {
+      padding: 4px 0;
+      background: none;
+      border: 0;
+      color: #336342;
+      font-size: 13px;
+      text-decoration: underline;
+    }
+    #panel #transcript {
+      font-size: 18px;
+      line-height: 1.4;
+    }
+    #panel #promptLabel {
+      font-weight: 600;
+    }
+    footer {
+      flex-wrap: wrap;
+    }
+    footer a {
+      color: #265c3a;
+      font-size: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    footer a:hover {
+      color: #102818;
+    }
+  </style>
+  <main>
+    <header>
+      <h1>NeuTTS Mini 1</h1>
+      <small id="status">Connecting locally</small>
+    </header>
+    <section>
+      <div id="tabs">
+        <button id="stock" aria-pressed="true">Built-in voices</button
+        ><button id="custom" aria-pressed="false">Voice cloning</button>
+      </div>
+      <div class="row">
+        <label>Language<select id="lang"></select></label
+        ><label id="voiceLabel">Voice<select id="voice"></select></label
+        ><label
+          >Compute<select id="mode">
+            <option value="ane">Neural Engine</option>
+            <option value="cpu">CPU</option>
+          </select></label
+        >
+      </div>
+      <div id="panel" hidden>
+        <div class="row">
+          <button id="record">● Record</button
+          ><button id="upload">Upload audio</button
+          ><input id="file" hidden type="file" accept="audio/*" /><button
+            id="clear"
+            hidden
+          >
+            Clear</button
+          ><label>Recording language<select id="refLang"></select></label>
+        </div>
+        <small id="help" role="status"
+          >Use 5–8 seconds of clear speech (20 seconds max). Only use your voice
+          or a voice you have permission to clone.</small
+        >
+        <audio hidden controls id="preview"></audio>
+        <div class="row">
+          <label id="promptLabel" for="transcript"
+            >Read aloud or edit before recording</label
+          ><button id="restore">Restore default</button>
+        </div>
+        <textarea
+          rows="2"
+          maxlength="600"
+          id="transcript"
+          placeholder="Type what the speaker said, word for word."
+        ></textarea>
+        <small
+          >Processed on this Mac. Refresh to clear your sample. Timing includes
+          voice encoding.</small
+        >
+      </div>
+      <label id="scriptLabel" for="script">Text to speak</label
+      ><textarea
+        aria-label="Script"
+        maxlength="240"
+        rows="3"
+        id="script"
+      ></textarea>
+      <div class="row">
+        <button id="sample">Try an example</button><small id="count"></small
+        ><button id="go" disabled>Generate speech</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </section>
+    <article>
+      <div class="row">
+        <small id="info">Audio preview</small>
+        <div id="stats"></div>
+        <a hidden id="save">Download WAV ↓</a>
+      </div>
+      <div id="words">Generate speech to follow the words as they play.</div>
+      <audio controls id="player"></audio>
+    </article>
+    <footer>
+      24 kHz mono · Up to 30 seconds per clip
+      <div>
+        GUI by
+        <a
+          href="https://twitter.com/1littlecoder"
+          target="_blank"
+          rel="noopener noreferrer"
+          >@1littlecoder</a
+        >
+      </div>
+      <div>⌘ Enter to generate</div>
+    </footer>
+  </main>
+  <script>
+    const ui = Object.fromEntries(
+      [...document.querySelectorAll("[id]")].map((e) => [e.id, e]),
+    );
+    const samples = {
+      en: [
+        "English",
+        "Amelia Oscar",
+        "This voice is running right here on my Mac. Let's see how fast it can read a new sentence.",
+        "My train leaves at 8:45 tomorrow morning. The ticket cost just $12.50.",
+      ],
+      es: [
+        "Spanish",
+        "Lucia Carmen Diego",
+        "Esta voz se genera directamente en mi ordenador, sin conexión a internet.",
+      ],
+      fr: [
+        "French",
+        "Camille Chloe Louis",
+        "Bonjour ! Cette voix est générée sur mon ordinateur, même sans connexion internet.",
+      ],
+      de: [
+        "German",
+        "Jonas Lena Felix",
+        "Diese Stimme entsteht direkt auf meinem Computer, ganz ohne Internet.",
+      ],
+      it: [
+        "Italian",
+        "Giulia Marco",
+        "Questa voce viene generata sul mio computer, anche senza internet.",
+      ],
+      pt: [
+        "Portuguese",
+        "Rafael Beatriz",
+        "Esta voz é gerada no meu computador, mesmo sem internet.",
+      ],
+      ja: [
+        "Japanese",
+        "Haruka Kenji",
+        "この音声はインターネットを使わずに、このパソコンで作っています。",
+      ],
+      ko: [
+        "Korean",
+        "Minji Junho",
+        "이 목소리는 인터넷 연결 없이 제 컴퓨터에서 만들어집니다.",
+      ],
+      zh: [
+        "Chinese",
+        "Wei Mei Hao",
+        "这段语音是在我的电脑上生成的，完全不需要连接互联网。",
+      ],
+    };
+    for (const [code, [name]] of Object.entries(samples))
+      ui.lang.add(new Option(name, code));
+    let cloning = false,
+      reference = "",
+      recorder,
+      processing = false,
+      timer,
+      previewURL;
+    const help = ui.help.textContent;
+    for (const option of ui.lang.options)
+      ui.refLang.add(option.cloneNode(true));
+    const prompts = {
+      en: "Just before sunset, we crossed the old wooden bridge and watched the river turn gold.",
+      es: "Justo antes del atardecer, cruzamos el viejo puente de madera y vimos cómo el río se teñía de oro.",
+      fr: "Juste avant le coucher du soleil, nous avons traversé le vieux pont de bois et vu la rivière devenir dorée.",
+      de: "Kurz vor Sonnenuntergang gingen wir über die alte Holzbrücke und sahen, wie der Fluss golden schimmerte.",
+      it: "Poco prima del tramonto abbiamo attraversato il vecchio ponte di legno e visto il fiume tingersi d’oro.",
+      pt: "Pouco antes do pôr do sol, atravessamos a velha ponte de madeira e vimos o rio ficar dourado.",
+      ja: "日が沈む少し前に、古い木の橋を渡って、川が金色に輝くのを眺めました。",
+      ko: "해가 지기 직전에 우리는 오래된 나무다리를 건너 강물이 금빛으로 물드는 모습을 바라봤어요.",
+      zh: "太阳快要落山的时候，我们走过那座老木桥，看着河水慢慢变成了金色。",
+    };
+    let customPrompt = false,
+      opened = false;
+    function restorePrompt() {
+      ui.transcript.value = prompts[ui.refLang.value];
+      customPrompt = false;
+    }
+    ui.restore.onclick = restorePrompt;
+    ui.transcript.oninput = () => {
+      customPrompt = ui.transcript.value !== prompts[ui.refLang.value];
+    };
+    ui.refLang.onchange = () => {
+      if (!customPrompt && !reference) restorePrompt();
+    };
+    function promptLabel() {
+      ui.promptLabel.textContent = reference
+        ? "Exact words in the recording"
+        : "Read aloud or edit before recording";
+    }
+    function buttonText() {
+      ui.go.textContent = cloning ? "Clone & generate" : "Generate speech";
+    }
+    function tab(active) {
+      if (processing || recorder?.state === "recording" || ui.go.disabled)
+        return;
+      cloning = active;
+      ui.panel.hidden = !active;
+      ui.voiceLabel.hidden = active;
+      ui.stock.setAttribute("aria-pressed", !active);
+      ui.custom.setAttribute("aria-pressed", active);
+      if (active && !opened) {
+        ui.refLang.value = ui.lang.value;
+        restorePrompt();
+        opened = true;
+      }
+      ui.error.textContent = "";
+      ui.preview.pause();
+      buttonText();
+    }
+    ui.stock.onclick = () => tab(false);
+    ui.custom.onclick = () => tab(true);
+    function resetSample() {
+      ui.preview.pause();
+      ui.preview.removeAttribute("src");
+      ui.preview.load();
+      if (previewURL) URL.revokeObjectURL(previewURL);
+      reference = "";
+      ui.file.value = "";
+      ui.preview.hidden = ui.clear.hidden = true;
+      ui.help.textContent = help;
+      promptLabel();
+      ui.error.textContent = "";
+    }
+    ui.clear.onclick = () => {
+      resetSample();
+      restorePrompt();
+    };
+    function busy(b) {
+      processing = b;
+      ui.upload.disabled = ui.record.disabled = ui.clear.disabled = b;
+    }
+    async function prepare(blob, uploaded = false) {
+      resetSample();
+      busy(true);
+      try {
+        if (blob.size > 25 * 1024 * 1024)
+          throw Error("Select a short file under 25 MB.");
+        const ctx = new OfflineAudioContext(1, 1, 24000);
+        const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+        if (audio.duration < 1 || audio.duration > 20)
+          throw Error("Use a recording between 1 and 20 seconds.");
+        let mono = new Float32Array(audio.length);
+        for (let c = 0; c < audio.numberOfChannels; c++) {
+          const channel = audio.getChannelData(c);
+          for (let i = 0; i < mono.length; i++)
+            mono[i] += channel[i] / audio.numberOfChannels;
+        }
+        let bytes = new Uint8Array(mono.buffer),
+          raw = "";
+        for (let i = 0; i < bytes.length; i += 8192)
+          raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        reference = btoa(raw);
+        ui.preview.src = previewURL = URL.createObjectURL(blob);
+        ui.preview.hidden = ui.clear.hidden = false;
+        if (uploaded) {
+          ui.transcript.value = "";
+          customPrompt = true;
+        }
+        promptLabel();
+        ui.help.textContent =
+          audio.duration.toFixed(1) +
+          (uploaded
+            ? " s · Enter the exact words in your file below."
+            : " s · Check that the text below matches what you said.");
+      } catch (e) {
+        ui.error.textContent =
+          e.name === "EncodingError"
+            ? "Cannot decode this recording. Try a WAV file."
+            : e.message;
+      } finally {
+        busy(false);
+      }
+    }
+    ui.upload.onclick = () => ui.file.click();
+    ui.file.onchange = () => {
+      if (ui.file.files.length) prepare(ui.file.files[0], true);
+    };
+    ui.record.onclick = async () => {
+      if (recorder?.state === "recording") {
+        recorder.stop();
+        return;
+      }
+      let stream;
+      try {
+        if (!ui.transcript.value.trim()) restorePrompt();
+        ui.player.pause();
+        ui.preview.pause();
+        busy(true);
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = (e) => {
+          if (e.data.size) chunks.push(e.data);
+        };
+        recorder.onstop = () => {
+          clearInterval(timer);
+          stream.getTracks().forEach((t) => t.stop());
+          ui.record.classList.remove("live");
+          ui.record.textContent = "● Record";
+          prepare(new Blob(chunks, { type: recorder.mimeType }));
+        };
+        recorder.start();
+        resetSample();
+        ui.record.disabled = false;
+        ui.record.classList.add("live");
+        ui.record.textContent = "■ Stop · 0s";
+        ui.help.textContent =
+          "Speak naturally for 5–8 seconds. Recording stops automatically at 19 seconds.";
+        const start = performance.now();
+        timer = setInterval(() => {
+          const seconds = Math.floor((performance.now() - start) / 1000);
+          ui.record.textContent = "■ Stop · " + seconds + "s";
+          if (seconds >= 19 && recorder.state === "recording") recorder.stop();
+        }, 200);
+      } catch (e) {
+        stream?.getTracks().forEach((t) => t.stop());
+        busy(false);
+        ui.error.textContent =
+          "Microphone unavailable. Allow microphone access or upload a WAV file.";
+      }
+    };
+
+    let last = "",
+      timings = [],
+      src,
+      frame;
+    function count() {
+      ui.count.textContent = ui.script.value.length + " / 240";
+    }
+    function example() {
+      let s = samples[ui.lang.value];
+      ui.script.value = last = ui.script.value === s[2] && s[3] ? s[3] : s[2];
+      count();
+    }
+    function change() {
+      ui.voice.length = 0;
+      for (const n of samples[ui.lang.value][1].split(" "))
+        ui.voice.add(new Option(n, n.toLowerCase()));
+      if (!ui.script.value || ui.script.value === last) {
+        ui.script.value = "";
+        example();
+      }
+    }
+    ui.lang.onchange = change;
+    change();
+    ui.script.oninput = count;
+    ui.sample.onclick = example;
+    fetch("/engines")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ane !== "neural engine") {
+          ui.mode.value = "cpu";
+          ui.mode.options[0].disabled = true;
+        }
+        ui.status.textContent = d.chip
+          ? "Local · " + d.chip
+          : "Running locally";
+        ui.go.disabled = false;
+      })
+      .catch(() => (ui.status.textContent = "Restart the local demo"));
+    function highlight() {
+      let t = ui.player.currentTime;
+      timings.forEach(([, a, b], i) =>
+        ui.words.children[i].classList.toggle("on", t >= a && t < b),
+      );
+      if (!ui.player.paused) frame = requestAnimationFrame(highlight);
+    }
+    ui.player.onplay = ui.player.onseeked = () => {
+      cancelAnimationFrame(frame);
+      highlight();
+    };
+    ui.go.onclick = async () => {
+      ui.player.pause();
+      ui.preview.pause();
+      ui.error.textContent = "";
+      const p = {
+        mode: ui.mode.value,
+        voice: ui.voice.value,
+        lang: ui.lang.value,
+        text: ui.script.value,
+      };
+      if (cloning) {
+        if (recorder?.state === "recording" || processing || !reference) {
+          ui.error.textContent = "Record or upload a sample first.";
+          return;
+        }
+        if (!ui.transcript.value.trim()) {
+          ui.transcript.focus();
+          ui.error.textContent = "Enter the words spoken in your sample.";
+          return;
+        }
+        Object.assign(p, {
+          voice: "clone",
+          reference,
+          transcript: ui.transcript.value,
+          referenceLanguage: ui.refLang.value,
+        });
+      }
+      ui.go.disabled = true;
+      ui.go.textContent = "Generating…";
+      try {
+        let r = await fetch("/speech", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(p),
+          }),
+          d = await r.json();
+        if (!r.ok) throw Error(d.error);
+        if (src) URL.revokeObjectURL(src);
+        ui.player.src =
+          ui.save.href =
+          src =
+            URL.createObjectURL(
+              new Blob(
+                [Uint8Array.from(atob(d.audio), (c) => c.charCodeAt(0))],
+                { type: "audio/wav" },
+              ),
+            );
+        ui.save.hidden = false;
+        ui.save.download = "NeuTTS-" + p.voice + "-" + p.mode + ".wav";
+        ui.info.textContent =
+          (p.voice === "clone"
+            ? "Cloned voice"
+            : p.voice[0].toUpperCase() + p.voice.slice(1)) +
+          " · " +
+          (d.engine === "neural engine"
+            ? "Neural Engine"
+            : d.engine.toUpperCase());
+        ui.stats.textContent =
+          d.duration.toFixed(2) +
+          "s in " +
+          Math.round(d.elapsed * 1000) +
+          " ms · " +
+          (d.duration / d.elapsed).toFixed(1) +
+          "× real time";
+        timings = d.words;
+        ui.words.replaceChildren();
+        for (let [word] of timings) {
+          let e = document.createElement("span");
+          e.textContent = word + " ";
+          ui.words.append(e);
+        }
+        if (d.notices?.length) ui.error.textContent = d.notices.join(" ");
+        if (d.duration >= 29.9)
+          ui.error.textContent =
+            "The clip reached the 30 second limit. Try a shorter script.";
+        ui.player.play().catch(() => {});
+      } catch (e) {
+        ui.error.textContent = e.message;
+      } finally {
+        ui.go.disabled = false;
+        buttonText();
+      }
+    };
+    document.onkeydown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+        e.preventDefault();
+        ui.go.click();
+      }
+    };
+  </script>
+</html>

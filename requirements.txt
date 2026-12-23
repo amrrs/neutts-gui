@@ -1,0 +1,4 @@
+neutts==2.0.0
+numpy==2.5.5
+soundfile==0.14.0
+huggingface-hub==2.8.0
